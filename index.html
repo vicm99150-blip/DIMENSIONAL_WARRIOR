@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>DIMENSIONAL WARRIOR</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div id="game-shell">
+    <!-- Cabecera HUD superior -->
+    <header id="hud-bar" class="hidden">
+      <div class="hud-group">
+        <span class="hud-label">MUNDO</span>
+        <span id="hud-world" class="hud-value">1: MARTE</span>
+      </div>
+      <div class="hud-group">
+        <span class="hud-label">SUBNIVEL</span>
+        <span id="hud-sublevel" class="hud-value">1-1</span>
+      </div>
+      <div class="hud-group">
+        <span class="hud-label">FORMA</span>
+        <span id="hud-form" class="hud-value">GUERRERO</span>
+      </div>
+      <div class="hud-group">
+        <span class="hud-label">ENERGÍA</span>
+        <div id="hud-hp" class="hp-pips"></div>
+      </div>
+      <div class="hud-group">
+        <span class="hud-label">POWER-UP [L]</span>
+        <span id="hud-powerup" class="hud-value power-ready">x1</span>
+      </div>
+      <div class="hud-group">
+        <span class="hud-label">ESTRELLAS</span>
+        <span id="hud-stars" class="hud-value star-text">★ 0/16</span>
+      </div>
+      <div class="hud-group">
+        <span class="hud-label">PUNTOS</span>
+        <span id="hud-score" class="hud-value">00000</span>
+      </div>
+      <button id="btn-mute" class="retro-mini-btn" title="Silenciar/Activar sonido">🔊</button>
+    </header>
+
+    <!-- Contenedor principal del Canvas y overlays -->
+    <main id="viewport-wrap">
+      <canvas id="game-canvas" width="800" height="480"></canvas>
+
+      <!-- Pantalla de Inicio -->
+      <section id="screen-title" class="overlay-screen active">
+        <div class="pixel-badge">ODISEA INTERDIMENSIONAL 8/16-BIT</div>
+        <h1 class="game-title">DIMENSIONAL<br />WARRIOR</h1>
+        <p class="subtitle">4 Mundos · 16 Subniveles · Transformaciones · Jefes Épicos</p>
+        <div class="menu-actions">
+          <button id="btn-start-game" class="retro-btn primary">INICIAR AVENTURA [ENTER]</button>
+          <button id="btn-instructions" class="retro-btn">INSTRUCCIONES</button>
+        </div>
+        <div class="title-hint">Usa W A S D + J K L · P para Pausar · Enter para Confirmar</div>
+      </section>
+
+      <!-- Pantalla de Instrucciones -->
+      <section id="screen-instructions" class="overlay-screen">
+        <h2>CONTROLES Y MECÁNICAS</h2>
+        <div class="instructions-grid">
+          <div class="panel-box">
+            <h3>TECLADO OFICIAL</h3>
+            <ul class="controls-list">
+              <li><kbd>W</kbd> Mover arriba / Apuntar arriba</li>
+              <li><kbd>S</kbd> Mover abajo / Apuntar abajo</li>
+              <li><kbd>A</kbd> Mover izquierda</li>
+              <li><kbd>D</kbd> Mover derecha</li>
+              <li><kbd>J</kbd> Disparar / Colocar bomba</li>
+              <li><kbd>K</kbd> Saltar (plataformas, auto, tanque)</li>
+              <li><kbd>L</kbd> Activar Power-Up especial</li>
+              <li><kbd>P</kbd> Pausar / Reanudar partida</li>
+              <li><kbd>ENTER</kbd> Continuar / Confirmar</li>
+            </ul>
+          </div>
+          <div class="panel-box">
+            <h3>MISIÓN</h3>
+            <p>Recorre Marte, Júpiter, Saturno y Neptuno superando sus 16 subniveles. Cada escenario transforma tu armadura o vehículo.</p>
+            <p>Consigue la <strong>★ Estrella</strong> de cada subnivel para desbloquear el siguiente y derrota a los jefes para obtener mejoras de <strong>Power-Up</strong>.</p>
+            <p>En el desafío final deberás superar 3 fases y responder preguntas de lógica y cultura general para restaurar la paz del universo.</p>
+          </div>
+        </div>
+        <div class="menu-actions">
+          <button id="btn-back-title" class="retro-btn primary">VOLVER AL INICIO [ENTER]</button>
+        </div>
+      </section>
+
+      <!-- Pantalla de Selección de Mundos y Subniveles -->
+      <section id="screen-world-select" class="overlay-screen">
+        <div class="select-header">
+          <h2>SELECCIÓN DE MUNDOS</h2>
+          <div class="select-meta">
+            <span id="select-stars-count" class="star-text">★ 0 / 16 ESTRELLAS</span>
+            <label class="debug-toggle" title="Desbloquea todos los niveles para pruebas o demostración">
+              <input type="checkbox" id="chk-debug-unlock" />
+              <span>MODO PRUEBA (DESBLOQUEAR TODO)</span>
+            </label>
+          </div>
+        </div>
+        <div id="worlds-grid" class="worlds-grid"></div>
+        <div class="menu-actions compact">
+          <button id="btn-play-selected" class="retro-btn primary">JUGAR SUBNIVEL [ENTER]</button>
+          <button id="btn-select-back" class="retro-btn">MENÚ PRINCIPAL</button>
+        </div>
+      </section>
+
+      <!-- Pantalla de Pausa -->
+      <section id="screen-pause" class="overlay-screen modal-dark">
+        <h2>JUEGO EN PAUSA</h2>
+        <p id="pause-stage-info" class="subtitle"></p>
+        <div class="menu-actions">
+          <button id="btn-resume" class="retro-btn primary">CONTINUAR [P / ENTER]</button>
+          <button id="btn-restart-pause" class="retro-btn">REINICIAR SUBNIVEL</button>
+          <button id="btn-quit-select" class="retro-btn danger">SELECCIÓN DE MUNDOS</button>
+        </div>
+      </section>
+
+      <!-- Pantalla de Victoria de Subnivel -->
+      <section id="screen-level-win" class="overlay-screen modal-dark">
+        <div class="star-banner">★ ¡ESTRELLA CONSEGUIDA! ★</div>
+        <h2 id="win-title">SUBNIVEL COMPLETADO</h2>
+        <p id="win-desc" class="subtitle"></p>
+        <div id="win-reward-box" class="reward-box hidden"></div>
+        <div class="menu-actions">
+          <button id="btn-next-level" class="retro-btn primary">SIGUIENTE SUBNIVEL [ENTER]</button>
+          <button id="btn-win-select" class="retro-btn">MUNDOS</button>
+        </div>
+      </section>
+
+      <!-- Pantalla de Game Over -->
+      <section id="screen-gameover" class="overlay-screen modal-dark">
+        <h2 class="gameover-title">GAME OVER</h2>
+        <p id="gameover-reason" class="subtitle">Tu energía dimensional se ha agotado. Reintentos ilimitados.</p>
+        <div class="menu-actions">
+          <button id="btn-retry-level" class="retro-btn primary">REINTENTAR NIVEL [ENTER]</button>
+          <button id="btn-gameover-select" class="retro-btn">SELECCIÓN DE MUNDOS</button>
+        </div>
+      </section>
+
+      <!-- Modal de Pregunta (Fase 3 Jefe Final) -->
+      <section id="screen-quiz" class="overlay-screen modal-dark">
+        <div class="pixel-badge danger-badge">DESAFÍO DEL JEFE INTERDIMENSIONAL</div>
+        <h2 id="quiz-mask-title">MÁSCARA DESTRUIDA</h2>
+        <p id="quiz-question" class="quiz-question"></p>
+        <div id="quiz-options" class="quiz-options"></div>
+        <p class="quiz-hint">Usa W / S y pulsa ENTER (o haz clic en la respuesta correcta). ¡Un error provoca Game Over!</p>
+      </section>
+
+      <!-- Pantalla Final de Victoria -->
+      <section id="screen-final-victory" class="overlay-screen">
+        <div class="star-banner">★★★ UNIVERSO RESTAURADO ★★★</div>
+        <h2 class="victory-title">¡VICTORIA INTERDIMENSIONAL!</h2>
+        <p id="final-story-text" class="final-story">
+          Las 16 estrellas se han unido en un glorioso Big Bang de energía pura.
+          Marte, Júpiter, Saturno y Neptuno recuperan sus paisajes naturales, la vida y la armonía eterna.
+        </p>
+        <div id="final-stats" class="panel-box final-stats"></div>
+        <div class="menu-actions">
+          <button id="btn-final-worlds" class="retro-btn primary">RECORRER MUNDOS [ENTER]</button>
+          <button id="btn-final-title" class="retro-btn">MENÚ PRINCIPAL</button>
+        </div>
+      </section>
+    </main>
+
+    <!-- Pie de ayuda rápida -->
+    <footer id="footer-bar">
+      <span id="stage-objective">Objetivo: Completa la aventura dimensional</span>
+      <span class="controls-mini">W A S D: Mover · J: Disparar/Bomba · K: Saltar · L: Power-Up · P: Pausa · Enter: Confirmar</span>
+    </footer>
+  </div>
+
+  <!-- Scripts organizados por responsabilidad (compatibles con file:// sin servidor) -->
+  <script src="js/audio.js"></script>
+  <script src="js/sprites.js"></script>
+  <script src="js/levels_mars.js"></script>
+  <script src="js/levels_jupiter.js"></script>
+  <script src="js/levels_saturn.js"></script>
+  <script src="js/levels_neptune.js"></script>
+  <script src="js/final_boss.js"></script>
+  <script src="game.js"></script>
+</body>
+</html>
